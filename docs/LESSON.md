@@ -2,6 +2,20 @@
 
 Non-obvious discoveries and patterns. Dated `YYYY-MM-DD`. Load before working; pass to subagents.
 
+## 2026-12-30 — FinOps 2.0 vs admin
+
+- Admin 1.5.1 required core `^1.7`, which Composer refuses next to 2.0. The admin PHP side only
+  boots the core provider and serves the SPA; it never constructs 2.0-changed classes
+  (`MeteringListener`, `AiCallEnvelope`, pricing sources).
+- The only HTTP contract the SPA had to learn is `POST pricing/sync`: 1.x `200 {synced, models}`,
+  2.0 `202 {queued, models, synced_at}`. `fetch` treats 202 as success (`res.ok`).
+- FinOps 2.0.x has no `no_implicit_fallback` config key. `RoutingEngine::recommend()` is advisory:
+  FinOps does not execute or control failover; `laravel/ai` may. Do not document the flag as if it
+  existed in the package.
+- Core `UsageController` does not isolate tenants. Hosts must gate both the admin middleware and
+  `ai-finops.routes.auth_middleware` to platform admins.
+- Dual CI must pin `laravel/ai:^1.6` only on the 2.0 jobs: core 1.7's own require-dev is `^0.11`.
+
 ## 2026-06-01 — Playwright harness (multi-source pricing UI)
 
 - **The repo had no Playwright setup** despite the `e2e` npm script and the AGENTS.md DoD. Built one

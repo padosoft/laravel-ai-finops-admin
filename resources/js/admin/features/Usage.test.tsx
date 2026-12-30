@@ -10,7 +10,7 @@ const page = {
   last_page: 1,
   total: 1,
   data: [
-    { id: 1, created_at: '2026-05-27T10:00:00', provider: 'openrouter', model: 'gpt-5.1', status: 'recorded', tokens_input: 100, tokens_output: 50, cost_total: '0.006000', trace_id: 'trace-1', cost_method: 'actual', tokens_estimated: false, billed_cost: '0.006000', billed_currency: 'USD', delegation_grant_id: 'dgr_01TESTGRANT' },
+    { id: 1, created_at: '2026-05-27T10:00:00', provider: 'openrouter', model: 'gpt-5.1', status: 'recorded', tokens_input: 100, tokens_output: 50, cost_total: '0.006000', trace_id: 'trace-1', cost_method: 'actual', tokens_estimated: false, billed_cost: '0.006000', billed_currency: 'USD', delegation_grant_id: 'dgr_01TESTGRANT', user_id: '42', key_source: 'platform' },
   ],
 };
 
@@ -57,5 +57,17 @@ describe('Usage', () => {
     fireEvent.click(screen.getByText('gpt-5.1'));
     await waitFor(() => expect(screen.getByText('Call #1')).toBeInTheDocument());
     expect(screen.getByText('Billed (provider)')).toBeInTheDocument();
+  });
+
+  it('shows 2.0 attribution fields in the detail drawer', async () => {
+    mockApi({ '/usage': page });
+    renderWithProviders(<Usage />);
+
+    fireEvent.click(await screen.findByText('gpt-5.1'));
+    await waitFor(() => expect(screen.getByText('Call #1')).toBeInTheDocument());
+    expect(screen.getByText('User')).toBeInTheDocument();
+    expect(screen.getByText('42')).toBeInTheDocument();
+    expect(screen.getByText('Key source')).toBeInTheDocument();
+    expect(screen.getByText('platform')).toBeInTheDocument();
   });
 });

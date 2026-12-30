@@ -20,6 +20,7 @@ const baseRoutes = () => ({
     ],
     has_openrouter_key: true,
   },
+  '/pricing/sync': { synced: true, models: 2748, synced_at: '2026-05-31T00:00:00Z' },
 });
 
 describe('Pricing', () => {
@@ -98,5 +99,30 @@ describe('Pricing', () => {
       expect(body.currency).toBe('EUR');
       expect(body.input_cost_per_token).toBe(0.6);
     });
+  });
+
+  it('treats a 1.x inline sync as completed', async () => {
+    mockApi(baseRoutes());
+    renderWithProviders(<Pricing />);
+
+    await screen.findAllByText('gpt-5.1');
+    fireEvent.click(screen.getByText('Sync all'));
+
+    expect(await screen.findByText('Pricing synced')).toBeInTheDocument();
+    expect(screen.getByText('2748 models')).toBeInTheDocument();
+  });
+
+  it('treats a 2.0 queued sync (HTTP 202) as accepted, not finished', async () => {
+    mockApi({
+      ...baseRoutes(),
+      '/pricing/sync': { __status: 202, body: { queued: true, models: 2748, synced_at: '2026-05-31T00:00:00Z' } },
+    });
+    renderWithProviders(<Pricing />);
+
+    await screen.findAllByText('gpt-5.1');
+    fireEvent.click(screen.getByText('Sync all'));
+
+    expect(await screen.findByText('Pricing sync queued')).toBeInTheDocument();
+    expect(screen.getByText('2748 models currently cached')).toBeInTheDocument();
   });
 });
