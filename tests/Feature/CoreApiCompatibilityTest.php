@@ -7,6 +7,7 @@ namespace Padosoft\LaravelAiFinOpsAdmin\Tests\Feature;
 use Composer\Semver\Semver;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Bus;
+use Padosoft\LaravelAiFinOps\Jobs\SyncPricesJob;
 use Padosoft\LaravelAiFinOps\Models\UsageRecord;
 use Padosoft\LaravelAiFinOpsAdmin\Tests\TestCase;
 
@@ -51,6 +52,7 @@ class CoreApiCompatibilityTest extends TestCase
                 ->assertJsonPath('queued', true)
                 ->assertJsonStructure(['queued', 'models', 'synced_at']);
             $this->assertFalse($response->json('synced') === true);
+            Bus::assertDispatched(SyncPricesJob::class);
 
             return;
         }

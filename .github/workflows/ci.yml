@@ -10,12 +10,13 @@ permissions:
 
 jobs:
   php-tests:
-    name: PHP ${{ matrix.php }} · FinOps ${{ matrix.finops }}
+    name: PHP ${{ matrix.php }} · Laravel ${{ matrix.laravel }} · FinOps ${{ matrix.finops }}
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
       matrix:
         php: ['8.3', '8.4', '8.5']
+        laravel: ['12', '13']
         finops: ['^1.7', '^2.0']
     steps:
       - uses: actions/checkout@v4
@@ -28,9 +29,13 @@ jobs:
           tools: composer:v2
       - name: Validate composer.json
         run: composer validate --strict --no-check-publish
-      - name: Pin FinOps (and laravel/ai 1.x on core 2.0)
+      - name: Pin Laravel, FinOps (and laravel/ai 1.x on core 2.0)
         run: |
-          composer require --no-update --no-interaction "padosoft/laravel-ai-finops:${{ matrix.finops }}"
+          if [ '${{ matrix.laravel }}' = '12' ]; then TB='^10.0'; IL='^12.0'; else TB='^11.0'; IL='^13.0'; fi
+          composer require --no-update --no-interaction \
+            "illuminate/contracts:$IL" "illuminate/routing:$IL" "illuminate/support:$IL" "illuminate/view:$IL" \
+            "padosoft/laravel-ai-finops:${{ matrix.finops }}"
+          composer require --dev --no-update --no-interaction "orchestra/testbench:$TB"
           if [ '${{ matrix.finops }}' = '^2.0' ]; then
             composer require --dev --no-update --no-interaction "laravel/ai:^1.6"
           else
@@ -39,7 +44,7 @@ jobs:
       - name: Install dependencies
         run: composer update --prefer-dist --no-progress --no-interaction --with-all-dependencies
       - name: Installed versions
-        run: composer show padosoft/laravel-ai-finops; composer show laravel/framework | grep -E '^versions' || true; composer show laravel/ai 2>/dev/null || true
+        run: composer show padosoft/laravel-ai-finops; composer show laravel/framework | grep -E '^versions' || true; composer show laravel/ai 2>/dev/null || true; composer show orchestra/testbench | grep -E '^versions'
       - name: PHPUnit
         run: vendor/bin/phpunit
 

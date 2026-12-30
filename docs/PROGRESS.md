@@ -8,8 +8,10 @@ Dated work log (YYYY-MM-DD), newest first. Resume point for any session.
   core 2.0 public surface is unchanged except `POST pricing/sync` → 202 `{queued, models}`.
 - Pricing sync toast distinguishes queued (2.0) vs inline (1.x). Usage drawer shows `user_id` /
   `key_source`. Routing labelled advisory / no implicit fallback.
-- CI: PHP 8.3–8.5 × FinOps 1.7 and 2.0 (`laravel/ai` `^1.6` on 2.0 jobs).
-- **NEXT:** PR against `main`. Do not merge or tag from this change.
+- CI: PHP 8.3–8.5 × Laravel 12/13 × FinOps 1.7 and 2.0 (`laravel/ai` `^1.6` on 2.0 jobs).
+- Review follow-up: tenant-isolation warning, asset republish, 2.0 queue/reload notes, routing copy
+  (FinOps does not control failover), Playwright `^1.66.1`.
+- **NEXT:** CI green, then squash-merge, tag `v1.6.0`, GitHub Release, Packagist check.
 
 ## 2026-06-01 — Cost cascade UI (mirrors core M9 / v1.2.x) — ✅ MERGED (PR #15) + RELEASED v1.2.0
 

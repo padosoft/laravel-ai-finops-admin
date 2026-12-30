@@ -40,8 +40,8 @@ A single React SPA mounted at `/admin/ai-finops` that drives **every** `laravel-
 - **Diagnostics** — health + cost estimator, including **estimate-from-prompt** (server estimates tokens).
 - **Budgets · Policies · Approvals · Chargeback · Alerts** — full governance, CRUD + workflows.
 - **Forecast · Cost-aware Routing · What-if · Price Watcher · Credit Pools** — the intelligence layer.
-  Routing stays **advisory**: it recommends the cheapest candidate that clears a quality bar and never
-  switches provider after a failure (`no_implicit_fallback`).
+  Routing stays **advisory**: it recommends the cheapest candidate that clears a quality bar. FinOps
+  does not execute or control failover; `laravel/ai` may.
 - **FinOps Copilot · CO₂/ESG · Settings · Diagnostics**.
 
 Dark/light themes, command-ready shell, accessible tables/drawers, dense data-first layout.
@@ -56,14 +56,19 @@ composer require padosoft/laravel-ai-finops:^2.0   # or ^1.7 if you are still on
 composer require padosoft/laravel-ai-finops-admin
 
 # 2. Publish the built admin assets
-php artisan vendor:publish --tag=ai-finops-admin-assets
+php artisan vendor:publish --tag=ai-finops-admin-assets --force
 
 # 3. (optional) publish config to change the route prefix / api base
 php artisan vendor:publish --tag=ai-finops-admin-config
 ```
 
-Open **`/admin/ai-finops`** (behind your app's `auth` middleware). That's it — the panel reads the
-core API at `config('ai-finops.routes.prefix')`.
+Open **`/admin/ai-finops`**. The panel reads the core API at `config('ai-finops.routes.prefix')`.
+
+> **Access control.** Restrict **both** `ai-finops-admin.route.middleware` **and**
+> `ai-finops.routes.auth_middleware` to platform administrators. The core HTTP API
+> (`UsageController` and the other privileged endpoints) does **not** isolate tenants:
+> with only the default `auth` middleware, any authenticated user can read every
+> tenant's usage, budgets and settings.
 
 > Built assets ship with the package. Building from source: `npm ci && npm run build`.
 
@@ -91,6 +96,8 @@ guide before jumping FinOps 1.7 → 2.0.
 
 `config/ai-finops-admin.php`: `route.prefix` (default `admin/ai-finops`), `route.middleware`
 (default `['web','auth']`), `api_base` (defaults to the core prefix), `app_name`, `logout_url`.
+Replace the default `auth` with a platform-admin gate, and apply the same restriction to the core
+`ai-finops.routes.auth_middleware` (default `['auth']`).
 
 ## Screenshots
 
@@ -151,11 +158,11 @@ A natural-language FinOps copilot, carbon/ESG footprint, settings and the diagno
 
 ```bash
 composer install && vendor/bin/phpunit   # PHP: shell renders + bootstrap
-npm ci && npm run test                    # Vitest: components + screens (35 tests)
+npm ci && npm run test                    # Vitest: components + screens
 npm run build                             # Vite production build
 ```
 
-CI runs PHP (8.3/8.4/8.5) against FinOps `^1.7` and `^2.0`, plus JS build/test and Playwright, on every PR.
+CI runs PHP (8.3/8.4/8.5) × Laravel 12|13 against FinOps `^1.7` and `^2.0`, plus JS build/test and Playwright, on every PR.
 
 ## License
 

@@ -19,12 +19,13 @@ async function stubApi(page: Page) {
 }
 
 test.describe('Cost-aware routing screen', () => {
-  test('states that recommendations are advisory and never fail over', async ({ page }) => {
+  test('states that recommendations are advisory and FinOps does not fail over', async ({ page }) => {
     await stubApi(page);
     await page.goto('/routing');
 
-    await expect(page.getByText(/never switched automatically/i)).toBeVisible();
-    await expect(page.getByText(/no implicit fallback/i)).toBeVisible();
+    await expect(page.getByText(/FinOps does not execute or control failover/i)).toBeVisible();
+    await expect(page.getByText(/laravel\/ai may/i)).toBeVisible();
+    await expect(page.getByText(/FinOps does not fail over/i)).toBeVisible();
 
     await page.getByLabel('Candidates').fill('gpt-5.1, gpt-5.1-mini');
     await page.getByRole('button', { name: 'Recommend' }).click();

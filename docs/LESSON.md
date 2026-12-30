@@ -9,8 +9,11 @@ Non-obvious discoveries and patterns. Dated `YYYY-MM-DD`. Load before working; p
   (`MeteringListener`, `AiCallEnvelope`, pricing sources).
 - The only HTTP contract the SPA had to learn is `POST pricing/sync`: 1.x `200 {synced, models}`,
   2.0 `202 {queued, models, synced_at}`. `fetch` treats 202 as success (`res.ok`).
-- `no_implicit_fallback` is **not** a FinOps 2.0.1 config key (ADR 0003). `RoutingEngine::recommend()`
-  is still advisory. Do not invent a runtime failover UI the core does not expose.
+- FinOps 2.0.x has no `no_implicit_fallback` config key. `RoutingEngine::recommend()` is advisory:
+  FinOps does not execute or control failover; `laravel/ai` may. Do not document the flag as if it
+  existed in the package.
+- Core `UsageController` does not isolate tenants. Hosts must gate both the admin middleware and
+  `ai-finops.routes.auth_middleware` to platform admins.
 - Dual CI must pin `laravel/ai:^1.6` only on the 2.0 jobs: core 1.7's own require-dev is `^0.11`.
 
 ## 2026-06-01 — Playwright harness (multi-source pricing UI)

@@ -45,7 +45,7 @@ export function Routing() {
     <>
       <PageHead
         title="Cost-aware Routing"
-        subtitle="Advisory recommendation only — a failed provider is never switched automatically"
+        subtitle="Advisory recommendation only — FinOps does not execute or control failover; laravel/ai may"
       />
 
       <Card>
@@ -53,8 +53,8 @@ export function Routing() {
           title="Quality-per-dollar simulator"
           sub={
             scores.data
-              ? `advisory · no implicit fallback · eval-harness ${scores.data.enabled ? 'connected' : 'not wired'} · ${Object.keys(scores.data.scores).length} scores`
-              : 'advisory · no implicit fallback'
+              ? `advisory · FinOps does not fail over · eval-harness ${scores.data.enabled ? 'connected' : 'not wired'} · ${Object.keys(scores.data.scores).length} scores`
+              : 'advisory · FinOps does not fail over'
           }
         />
         <CardBody>
