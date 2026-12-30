@@ -8,6 +8,7 @@
   <a href="https://github.com/padosoft/laravel-ai-finops-admin/actions/workflows/ci.yml"><img src="https://github.com/padosoft/laravel-ai-finops-admin/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
   <img src="https://img.shields.io/badge/PHP-8.3%2B-777BB4" alt="PHP">
   <img src="https://img.shields.io/badge/Laravel-12%20%7C%2013-FF2D20" alt="Laravel">
+  <img src="https://img.shields.io/badge/laravel--ai--finops-%5E1.7%20%7C%20%5E2.0-6366F1" alt="laravel-ai-finops">
   <img src="https://img.shields.io/badge/React-19-61DAFB" alt="React">
   <img src="https://img.shields.io/badge/Vite-6-646CFF" alt="Vite">
   <img src="https://img.shields.io/badge/Tailwind-v4-38BDF8" alt="Tailwind">
@@ -34,10 +35,13 @@ A single React SPA mounted at `/admin/ai-finops` that drives **every** `laravel-
   **invocation chain** — which run called this one, through which tool call, and which runs it called
   in turn. Each link is clickable, so a delegated agent is one hop away in either direction.
 - **Pricing** — multi-source (LiteLLM ⊕ OpenRouter ⊕ manual) + sync + overrides; manual mask supports
-  per-1M / EUR and **fal.ai media units** (per second/image/megapixel + unit rate).
+  per-1M / EUR and **fal.ai media units** (per second/image/megapixel + unit rate). On core **2.0**,
+  **Sync all** queues the feed download (`202`) instead of fetching inside the request.
 - **Diagnostics** — health + cost estimator, including **estimate-from-prompt** (server estimates tokens).
 - **Budgets · Policies · Approvals · Chargeback · Alerts** — full governance, CRUD + workflows.
 - **Forecast · Cost-aware Routing · What-if · Price Watcher · Credit Pools** — the intelligence layer.
+  Routing stays **advisory**: it recommends the cheapest candidate that clears a quality bar and never
+  switches provider after a failure (`no_implicit_fallback`).
 - **FinOps Copilot · CO₂/ESG · Settings · Diagnostics**.
 
 Dark/light themes, command-ready shell, accessible tables/drawers, dense data-first layout.
@@ -48,7 +52,7 @@ Dark/light themes, command-ready shell, accessible tables/drawers, dense data-fi
 
 ```bash
 # 1. Install the core (if not already) and this admin panel
-composer require padosoft/laravel-ai-finops
+composer require padosoft/laravel-ai-finops:^2.0   # or ^1.7 if you are still on the 1.x line
 composer require padosoft/laravel-ai-finops-admin
 
 # 2. Publish the built admin assets
@@ -70,6 +74,18 @@ core API at `config('ai-finops.routes.prefix')`.
 React 19 · Vite 6 · Tailwind v4 · TypeScript · React Router 7 · TanStack Query. The visual design
 system is a pixel-perfect port of the approved prototype (`resources/css/design-system.css`). PHP
 side is a thin Laravel package: a Blade shell + a Vite manifest reader serving the SPA.
+
+## Compatibility
+
+| | Admin 1.6 |
+|---|---|
+| PHP | `^8.3` (CI: 8.3 / 8.4 / 8.5) |
+| Laravel | 12 \| 13 |
+| `padosoft/laravel-ai-finops` | `^1.7 \|\| ^2.0` |
+| `laravel/ai` | require-dev `^1.6` (core 2.0 hosts need the same); not a runtime dependency of the admin |
+
+See [UPGRADE.md](UPGRADE.md) when moving a 1.5.x install onto this release, and the core upgrade
+guide before jumping FinOps 1.7 → 2.0.
 
 ## Configuration
 
@@ -139,7 +155,7 @@ npm ci && npm run test                    # Vitest: components + screens (35 tes
 npm run build                             # Vite production build
 ```
 
-CI runs PHP (8.3/8.4) + JS build/test on every PR.
+CI runs PHP (8.3/8.4/8.5) against FinOps `^1.7` and `^2.0`, plus JS build/test and Playwright, on every PR.
 
 ## License
 

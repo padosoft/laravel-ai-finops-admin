@@ -48,6 +48,8 @@ describe('Routing', () => {
     fireEvent.change(screen.getByLabelText('Candidates'), { target: { value: 'gpt-5.1, gpt-5.1-mini' } });
     fireEvent.click(screen.getByText('Recommend'));
     await waitFor(() => expect(screen.getByTestId('routing-result')).toBeInTheDocument());
+    expect(screen.getByText(/no implicit fallback/i)).toBeInTheDocument();
+    expect(screen.getByText(/never switched automatically/i)).toBeInTheDocument();
   });
 });
 

@@ -28,6 +28,13 @@ async function stubApi(page: Page, captured: Captured[]) {
       if (method === 'POST') return route.fulfill({ status: 201, contentType: 'application/json', body: JSON.stringify({ id: 9 }) });
       return json({ data: [] });
     }
+    if (url.includes('/pricing/sync') && !url.includes('/pricing/sync/status') && method === 'POST') {
+      return route.fulfill({
+        status: 202,
+        contentType: 'application/json',
+        body: JSON.stringify({ queued: true, models: 2748, synced_at: '2026-05-31T00:00:00Z' }),
+      });
+    }
     if (url.includes('/pricing/sync/status')) {
       return json({
         synced_at: '2026-05-31T00:00:00Z',
@@ -105,5 +112,18 @@ test.describe('Pricing screen (multi-source)', () => {
         return post ? (post.body as Record<string, unknown>) : null;
       })
       .toMatchObject({ unit: 'per_second', unit_rate: 0.0005 });
+  });
+
+  test('queues a 2.0 pricing sync and reports cached model count', async ({ page }) => {
+    const captured: Captured[] = [];
+    await stubApi(page, captured);
+    await page.goto('/pricing');
+    await expect(page.getByText('gpt-5.1')).toBeVisible();
+
+    await page.getByRole('button', { name: 'Sync all' }).click();
+
+    await expect(page.getByText('Pricing sync queued')).toBeVisible();
+    await expect(page.getByText('2748 models currently cached')).toBeVisible();
+    await expect.poll(() => captured.some((c) => c.url.includes('/pricing/sync') && c.method === 'POST')).toBe(true);
   });
 });

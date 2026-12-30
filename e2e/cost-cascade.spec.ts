@@ -11,7 +11,7 @@ async function stub(page: Page, captured: { url: string; method: string; body: u
     if (url.includes('/usage')) {
       return json({
         current_page: 1, last_page: 1, total: 1,
-        data: [{ id: 1, created_at: '2026-06-01T10:00:00', provider: 'openrouter', model: 'llama-3.3', status: 'recorded', tokens_input: 100, tokens_output: 50, cost_total: '0.004200', trace_id: 't1', cost_method: 'actual', tokens_estimated: false, billed_cost: '0.004200', billed_currency: 'USD' }],
+        data: [{ id: 1, created_at: '2026-06-01T10:00:00', provider: 'openrouter', model: 'llama-3.3', status: 'recorded', tokens_input: 100, tokens_output: 50, cost_total: '0.004200', trace_id: 't1', cost_method: 'actual', tokens_estimated: false, billed_cost: '0.004200', billed_currency: 'USD', user_id: '42', key_source: 'platform' }],
       });
     }
     if (url.includes('/health')) {
@@ -39,6 +39,9 @@ test.describe('Cost cascade UI', () => {
 
     await page.getByText('llama-3.3').click();
     await expect(page.getByText('Billed (provider)')).toBeVisible();
+    await expect(page.getByText('Key source')).toBeVisible();
+    await expect(page.getByText('platform', { exact: true })).toBeVisible();
+    await expect(page.getByText('User', { exact: true })).toBeVisible();
   });
 
   test('diagnostics estimates cost from a prompt (estimated method)', async ({ page }) => {

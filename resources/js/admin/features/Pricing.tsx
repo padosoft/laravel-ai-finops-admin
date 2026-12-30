@@ -26,6 +26,8 @@ type Override = {
 };
 type SourceStatus = { name: string; synced_at: string | null; models: number };
 type SyncStatus = { synced_at: string | null; models: number; sources?: SourceStatus[]; has_openrouter_key?: boolean };
+/** Core 1.x returns `{synced, models}` (200). Core 2.0 queues the download and returns `{queued, models}` (202). */
+type SyncResult = { models: number; synced?: boolean; queued?: boolean; synced_at?: string | null };
 
 const emptyForm = {
   model: '',
@@ -69,9 +71,13 @@ export function Pricing() {
   const status = useQuery({ queryKey: ['pricing', 'sync-status'], queryFn: () => api.get<SyncStatus>('/pricing/sync/status') });
 
   const sync = useMutation({
-    mutationFn: () => api.post<{ models: number }>('/pricing/sync'),
+    mutationFn: () => api.post<SyncResult>('/pricing/sync'),
     onSuccess: (r) => {
       qc.invalidateQueries({ queryKey: ['pricing'] });
+      if (r.queued) {
+        toast('Pricing sync queued', { kind: 'success', message: `${r.models} models currently cached` });
+        return;
+      }
       toast('Pricing synced', { kind: 'success', message: `${r.models} models` });
     },
     onError: () => toast('Sync failed', { kind: 'error' }),

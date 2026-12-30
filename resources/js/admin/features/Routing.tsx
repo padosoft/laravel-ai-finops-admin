@@ -43,10 +43,20 @@ export function Routing() {
 
   return (
     <>
-      <PageHead title="Cost-aware Routing" subtitle="Cheapest model that clears a quality bar" />
+      <PageHead
+        title="Cost-aware Routing"
+        subtitle="Advisory recommendation only — a failed provider is never switched automatically"
+      />
 
       <Card>
-        <CardHead title="Quality-per-dollar simulator" sub={scores.data ? `eval-harness ${scores.data.enabled ? 'connected' : 'not wired'} · ${Object.keys(scores.data.scores).length} scores` : undefined} />
+        <CardHead
+          title="Quality-per-dollar simulator"
+          sub={
+            scores.data
+              ? `advisory · no implicit fallback · eval-harness ${scores.data.enabled ? 'connected' : 'not wired'} · ${Object.keys(scores.data.scores).length} scores`
+              : 'advisory · no implicit fallback'
+          }
+        />
         <CardBody>
           <div className="row" style={{ gap: 10, alignItems: 'flex-end', flexWrap: 'wrap' }}>
             <Field label="Candidate models (comma-sep)"><input className="input" value={form.candidates} onChange={(e) => setForm({ ...form, candidates: e.target.value })} aria-label="Candidates" style={{ minWidth: 320 }} /></Field>

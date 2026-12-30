@@ -17,18 +17,27 @@ export function renderWithProviders(ui: ReactElement, { route = '/' }: { route?:
   );
 }
 
+type MockRoute = unknown | { __status: number; body: unknown };
+
+function isMockEnvelope(value: unknown): value is { __status: number; body: unknown } {
+  return typeof value === 'object' && value !== null && '__status' in value && 'body' in value;
+}
+
 /**
  * Stub global.fetch with a map of `path → json`. Matches the first key contained
  * in the request URL (longest key first, so specific routes win). Returns the spy.
+ * A route may be `{ __status, body }` when the core answers with a non-200 (e.g. 202).
  */
-export function mockApi(routes: Record<string, unknown>) {
+export function mockApi(routes: Record<string, MockRoute>) {
   const keys = Object.keys(routes).sort((a, b) => b.length - a.length);
   const spy = vi.fn(async (input: RequestInfo | URL, _init?: RequestInit) => {
     const url = typeof input === 'string' ? input : input.toString();
     const match = keys.find((path) => url.includes(path));
-    const body = match ? routes[match] : null;
+    const route = match ? routes[match] : null;
+    const status = match ? (isMockEnvelope(route) ? route.__status : 200) : 404;
+    const body = match ? (isMockEnvelope(route) ? route.body : route) : null;
     return new Response(JSON.stringify(body), {
-      status: match ? 200 : 404,
+      status,
       headers: { 'Content-Type': 'application/json' },
     });
   });

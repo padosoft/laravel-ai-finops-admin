@@ -21,6 +21,8 @@ type UsageRow = {
   tokens_estimated?: boolean;
   billed_cost?: string | number | null;
   billed_currency?: string | null;
+  user_id?: string | number | null;
+  key_source?: string | null;
 };
 
 const METHOD_TONE: Record<string, 'green' | 'blue' | 'yellow' | 'muted'> = {
@@ -114,6 +116,8 @@ export function Usage() {
             <Row label="Status" value={<StatusBadge status={selected.status} />} />
             <Row label="Tokens in / out" value={<span className="mono">{fmtCompact(selected.tokens_input)} / {fmtCompact(selected.tokens_output)}{selected.tokens_estimated ? ' (estimated)' : ''}</span>} />
             {selected.delegation_grant_id && <Row label="Delegation grant" value={<span className="mono">{selected.delegation_grant_id}</span>} />}
+            {selected.user_id != null && selected.user_id !== '' && <Row label="User" value={<span className="mono">{String(selected.user_id)}</span>} />}
+            {selected.key_source && <Row label="Key source" value={<span className="mono">{selected.key_source}</span>} />}
             <Row label="Cost method" value={<MethodBadge method={selected.cost_method} />} />
             <Row label="Cost" value={fmtUsd(Number(selected.cost_total), 6)} />
             {selected.billed_cost != null && (
